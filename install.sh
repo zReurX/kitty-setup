@@ -2,7 +2,7 @@
 # kitty-setup: installa la configurazione di kitty su macOS, Linux e WSL.
 #
 #   ./install.sh [opzioni]
-#   curl -fsSL https://raw.githubusercontent.com/<USER>/kitty-setup/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zReurX/kitty-setup/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --dry-run
 #
 # Opzioni:
@@ -17,7 +17,7 @@
 # o sistema non supportato.
 set -euo pipefail
 
-REPO_URL="${KITTY_SETUP_REPO:-https://github.com/<USER>/kitty-setup.git}"
+REPO_URL="${KITTY_SETUP_REPO:-https://github.com/zReurX/kitty-setup.git}"
 MIN_KITTY="0.46.0"   # serve per la barra del titolo su ogni split
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kitty-setup"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kitty"
@@ -135,7 +135,7 @@ resolve_repo() {
   fi
   REPO_DIR="$DATA_DIR/repo"
   [ "$UNINSTALL" -eq 1 ] && return 0   # per disinstallare non serve scaricare nulla
-  case "$REPO_URL" in *"<USER>"*)
+  case "$REPO_URL" in *"zReurX"*)
     die "URL della repo non configurato. Imposta KITTY_SETUP_REPO=https://github.com/TUO_UTENTE/kitty-setup.git oppure clona la repo e lancia ./install.sh" 2 ;;
   esac
   command -v git >/dev/null 2>&1 || die "serve git per scaricare la repo (oppure scarica lo zip e lancia ./install.sh)"
