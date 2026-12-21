@@ -64,7 +64,7 @@ Dopo l'installazione kitty si avvia dal menu Start (voce "kitty" della distro) o
 | `--dry-run` | mostra cosa farebbe, senza cambiare nulla |
 | `--uninstall` | rimuove la configurazione e propone di ripristinare l'ultimo backup |
 | `--no-install-kitty` | non propone di installare o aggiornare kitty |
-| `--no-deps` | non propone fzf e il font JetBrains Mono |
+| `--no-deps` | non propone fzf, python3 e il font JetBrains Mono |
 | `--yes`, `-y` | risponde sì a tutte le domande |
 
 Con `curl | bash` si passano così: `curl -fsSL …/install.sh | bash -s -- --dry-run`.
@@ -75,7 +75,7 @@ Con `curl | bash` si passano così: `curl -fsSL …/install.sh | bash -s -- --dr
 2. **kitty**: se manca o è più vecchio della 0.46, mostra il comando e chiede conferma prima di installarlo:
    - macOS: `brew install --cask kitty` se c'è Homebrew, altrimenti l'installer ufficiale;
    - Linux e WSL: installer ufficiale in `~/.local/kitty.app`, senza sudo, con l'icona nel menu delle applicazioni.
-3. **fzf e font**: se mancano li propone, con Homebrew su macOS o con il gestore pacchetti su Linux. Su Linux serve sudo, e lo dice prima. Il font usato è JetBrains Mono: non serve una Nerd Font, perché kitty include già quei simboli.
+3. **fzf, python3 e font**: se mancano li propone (python3 serve a `trova`), con Homebrew su macOS o con il gestore pacchetti su Linux. Su Linux serve sudo, e lo dice prima. Il font usato è JetBrains Mono: non serve una Nerd Font, perché kitty include già quei simboli.
 4. **Backup** di `~/.config/kitty` e dei file della shell che tocca, in `~/.local/share/kitty-setup/backups/<data-ora>/`.
 5. **Collega** `~/.config/kitty` alla cartella `config/` della repo con un symlink, così un `git pull` aggiorna la config. Se il symlink non è possibile, copia i file.
 6. Scrive `config/os/current.conf`, che sceglie le impostazioni del sistema operativo.

@@ -9,7 +9,7 @@
 #   --dry-run           mostra cosa farebbe, senza cambiare nulla
 #   --uninstall         rimuove la configurazione e ripristina l'ultimo backup
 #   --no-install-kitty  non proporre di installare/aggiornare kitty
-#   --no-deps           non proporre fzf e il font
+#   --no-deps           non proporre fzf, python3 e il font
 #   --yes, -y           risponde sì a tutte le domande
 #   --help, -h          questo aiuto
 #
@@ -44,7 +44,7 @@ Uso: install.sh [opzioni]
   --dry-run           mostra cosa farebbe, senza cambiare nulla
   --uninstall         rimuove la configurazione e ripristina l'ultimo backup
   --no-install-kitty  non proporre di installare/aggiornare kitty
-  --no-deps           non proporre fzf e il font
+  --no-deps           non proporre fzf, python3 e il font
   --yes, -y           risponde sì a tutte le domande
   --help, -h          questo aiuto
 EOF_USAGE
@@ -207,7 +207,7 @@ check_kitty() {
   fi
 }
 
-# --- Dipendenze: fzf (palette e selettore SSH) e font --------------------------------
+# --- Dipendenze: fzf (palette e selettore SSH), python3 (trova) e font --------------------------------
 pkg_install_cmd() {  # stampa il comando per installare i pacchetti Linux indicati
   if command -v apt-get >/dev/null 2>&1; then echo "sudo apt-get install -y $*"
   elif command -v dnf >/dev/null 2>&1; then echo "sudo dnf install -y $*"
@@ -222,6 +222,16 @@ font_pkg() {
   elif command -v zypper >/dev/null 2>&1; then echo jetbrains-mono-fonts
   else return 1; fi
 }
+python_pkg() {
+  if command -v pacman >/dev/null 2>&1; then echo python; else echo python3; fi
+}
+has_python() {
+  # Su macOS /usr/bin/python3 esiste sempre, ma senza Command Line Tools è solo un segnaposto
+  if [ "$(command -v python3 2>/dev/null)" = /usr/bin/python3 ] && [ "$OS" = macos ]; then
+    xcode-select -p >/dev/null 2>&1; return
+  fi
+  command -v python3 >/dev/null 2>&1
+}
 has_font() {  # il font usato in common.conf: JetBrains Mono (non serve una Nerd Font:
               # kitty include già i simboli Nerd Font)
   if command -v fc-list >/dev/null 2>&1 && grep -qiE 'JetBrains ?Mono' <<<"$(fc-list 2>/dev/null)"; then return 0; fi
@@ -229,19 +239,25 @@ has_font() {  # il font usato in common.conf: JetBrains Mono (non serve una Nerd
 }
 
 check_deps() {
-  step "Controllo fzf e font"
-  local need_fzf=0 need_font=0 pkgs="" cmd
+  step "Controllo fzf, python3 e font"
+  local need_fzf=0 need_py=0 need_font=0 pkgs="" cmd
   if command -v fzf >/dev/null 2>&1; then ok "fzf presente"; else need_fzf=1; fi
+  if has_python; then ok "python3 presente"; else need_py=1; fi
   if grep -q '^font_family *JetBrains Mono' "$REPO_DIR/config/common.conf"; then
     if has_font; then ok "font JetBrains Mono presente"; else need_font=1; fi
   fi
-  [ $need_fzf -eq 0 ] && [ $need_font -eq 0 ] && return 0
+  [ $need_fzf -eq 0 ] && [ $need_py -eq 0 ] && [ $need_font -eq 0 ] && return 0
   [ $need_fzf -eq 0 ] || warn "manca fzf: serve alla palette (Ctrl+Shift+P) e al selettore SSH"
+  [ $need_py -eq 0 ] || warn "manca python3: serve a trova (ricerca dei dispositivi in rete)"
   [ $need_font -eq 0 ] || warn "manca il font JetBrains Mono (kitty userà un font di ripiego)"
 
   if [ "$OS" = macos ]; then
     if ! command -v brew >/dev/null 2>&1; then
+      [ $need_py -eq 0 ] || info "Per python3 basta: xcode-select --install"
       info "Installa Homebrew (https://brew.sh) oppure fzf e il font a mano."; return 0
+    fi
+    if [ $need_py -eq 1 ] && ask "Eseguo: brew install python ?"; then
+      run_shown brew install python || warn "installazione di python3 non riuscita"
     fi
     if [ $need_fzf -eq 1 ] && ask "Eseguo: brew install fzf ?"; then
       run_shown brew install fzf || warn "installazione di fzf non riuscita"
@@ -252,6 +268,7 @@ check_deps() {
     return 0
   fi
   if [ $need_fzf -eq 1 ]; then pkgs="fzf"; fi
+  if [ $need_py -eq 1 ]; then pkgs="$pkgs $(python_pkg)"; fi
   if [ $need_font -eq 1 ]; then pkgs="$pkgs $(font_pkg || true)"; fi
   # shellcheck disable=SC2086  # $pkgs è una lista di nomi di pacchetto
   if ! cmd="$(pkg_install_cmd $pkgs)"; then
