@@ -135,7 +135,7 @@ resolve_repo() {
   fi
   REPO_DIR="$DATA_DIR/repo"
   [ "$UNINSTALL" -eq 1 ] && return 0   # per disinstallare non serve scaricare nulla
-  case "$REPO_URL" in *"<USER>"*)
+  case "$REPO_URL" in *"zReurX"*)
     die "URL della repo non configurato. Imposta KITTY_SETUP_REPO=https://github.com/TUO_UTENTE/kitty-setup.git oppure clona la repo e lancia ./install.sh" 2 ;;
   esac
   command -v git >/dev/null 2>&1 || die "serve git per scaricare la repo (oppure scarica lo zip e lancia ./install.sh)"
