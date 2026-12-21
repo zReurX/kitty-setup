@@ -1,6 +1,6 @@
 # Elenco di scorciatoie e snippet usato da palette.sh (Ctrl+Shift+P / Ctrl+Shift+X / kh)
 # Formato:  Categoria ¦ Tasti ¦ Descrizione ¦ Azione kitty (opzionale)
-# Snippet:  Snippet ¦ Nome breve ¦ comando   (viene scritto nel terminale senza Invio)
+# Snippet:  Snippet ¦ Nome breve ¦ comando ¦ Gruppo   (scritto nel terminale senza Invio)
 # Aggiungi pure righe tue, anche snippet. Negli snippet evita la barra rovesciata.
 
 Split ¦ Ctrl+Shift+\ ¦ Split affiancato ¦ launch --location=vsplit --cwd=current
@@ -87,27 +87,45 @@ Shell ¦ ports ¦ Porte in ascolto ¦
 Shell ¦ serve ¦ Condividi la cartella su http://ip:8000 ¦
 Shell ¦ kh ¦ Stampa questo elenco ¦
 
-Snippet ¦ Stato servizio ¦ sudo systemctl status
-Snippet ¦ Riavvia servizio ¦ sudo systemctl restart
-Snippet ¦ Servizi falliti ¦ systemctl --failed
-Snippet ¦ Log servizio live ¦ sudo journalctl -fu
-Snippet ¦ Errori dall'avvio ¦ sudo journalctl -p err -b --no-pager | tail -50
-Snippet ¦ Syslog live ¦ sudo tail -f /var/log/syslog
-Snippet ¦ Spazio disco ¦ df -h -x tmpfs -x devtmpfs -x squashfs
-Snippet ¦ Inode liberi ¦ df -i
-Snippet ¦ Cartelle più grandi ¦ sudo du -xh --max-depth=1 . | sort -h | tail -15
-Snippet ¦ Memoria ¦ free -h
-Snippet ¦ Processi per CPU ¦ ps aux --sort=-%cpu | head -15
-Snippet ¦ Processi per RAM ¦ ps aux --sort=-%mem | head -15
-Snippet ¦ Porte in ascolto ¦ sudo ss -tulpn
-Snippet ¦ Connessioni attive ¦ ss -tnp
-Snippet ¦ Indirizzi IP ¦ ip -br a
-Snippet ¦ Rotte ¦ ip r
-Snippet ¦ Ping ¦ ping -c 5
-Snippet ¦ Uptime e carico ¦ uptime
-Snippet ¦ Ultimi riavvii ¦ last -x reboot | head
-Snippet ¦ Versione OS ¦ cat /etc/os-release
-Snippet ¦ Temperatura CPU ¦ cat /sys/class/thermal/thermal_zone*/temp
-Snippet ¦ File modificati (60 min) ¦ find . -type f -mmin -60 -ls 2>/dev/null
-Snippet ¦ Container ¦ docker ps -a
-Snippet ¦ Log container ¦ docker logs -f --tail 100
+Snippet ¦ Stato servizio ¦ sudo systemctl status ¦ Servizi
+Snippet ¦ Riavvia servizio ¦ sudo systemctl restart ¦ Servizi
+Snippet ¦ Servizi falliti ¦ systemctl --failed ¦ Servizi
+Snippet ¦ Log servizio live ¦ sudo journalctl -fu ¦ Log
+Snippet ¦ Errori dall'avvio ¦ sudo journalctl -p err -b --no-pager | tail -50 ¦ Log
+Snippet ¦ Syslog live ¦ sudo tail -f /var/log/syslog ¦ Log
+Snippet ¦ Spazio disco ¦ df -h -x tmpfs -x devtmpfs -x squashfs ¦ Sistema
+Snippet ¦ Inode liberi ¦ df -i ¦ Sistema
+Snippet ¦ Cartelle più grandi ¦ sudo du -xh --max-depth=1 . | sort -h | tail -15 ¦ Sistema
+Snippet ¦ Memoria ¦ free -h ¦ Sistema
+Snippet ¦ Processi per CPU ¦ ps aux --sort=-%cpu | head -15 ¦ Sistema
+Snippet ¦ Processi per RAM ¦ ps aux --sort=-%mem | head -15 ¦ Sistema
+Snippet ¦ Uptime e carico ¦ uptime ¦ Sistema
+Snippet ¦ Ultimi riavvii ¦ last -x reboot | head ¦ Sistema
+Snippet ¦ Versione OS ¦ cat /etc/os-release ¦ Sistema
+Snippet ¦ Temperatura CPU ¦ cat /sys/class/thermal/thermal_zone*/temp ¦ Sistema
+Snippet ¦ File modificati (60 min) ¦ find . -type f -mmin -60 -ls 2>/dev/null ¦ Sistema
+Snippet ¦ Porte in ascolto ¦ sudo ss -tulpn ¦ Rete
+Snippet ¦ Connessioni attive ¦ ss -tnp ¦ Rete
+Snippet ¦ Indirizzi IP ¦ ip -br a ¦ Rete
+Snippet ¦ Rotte ¦ ip r ¦ Rete
+Snippet ¦ Ping ¦ ping -c 5 ¦ Rete
+
+# Nmap: dopo il comando scrivi l'host o la rete (es. 192.168.1.0/24)
+Snippet ¦ Host attivi nella rete ¦ nmap -sn ¦ Nmap
+Snippet ¦ Porte comuni (veloce) ¦ nmap -F -T4 --open ¦ Nmap
+Snippet ¦ Porte scelte ¦ nmap -Pn --open -p 22,80,443,8080 ¦ Nmap
+Snippet ¦ Tutte le porte TCP ¦ nmap -p- -T4 --open ¦ Nmap
+Snippet ¦ Servizi e versioni ¦ nmap -sV -T4 --open ¦ Nmap
+Snippet ¦ Porte UDP principali ¦ sudo nmap -sU --top-ports 50 --open ¦ Nmap
+
+# Screen: -dmS avvia in background e chiude la sessione quando il comando finisce.
+# Con -L l'output resta in screenlog.0 nella cartella corrente. Staccarsi: Ctrl+A poi D.
+# In "stuff" ^M è l'Invio: il comando parte dentro la sessione.
+Snippet ¦ Avvia in background ¦ screen -dmS lavoro ¦ Screen
+Snippet ¦ Avvia in background con log ¦ screen -L -dmS lavoro ¦ Screen
+Snippet ¦ Sessioni aperte ¦ screen -ls ¦ Screen
+Snippet ¦ Rientra in una sessione ¦ screen -dr ¦ Screen
+Snippet ¦ Manda un comando alla sessione ¦ screen -S lavoro -X stuff "comando^M" ¦ Screen
+
+Snippet ¦ Container ¦ docker ps -a ¦ Docker
+Snippet ¦ Log container ¦ docker logs -f --tail 100 ¦ Docker

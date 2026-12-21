@@ -3,6 +3,7 @@
 #   palette.sh ID_FINESTRA            tutte le voci   (Ctrl+Shift+P)
 #   palette.sh ID_FINESTRA Snippet    solo gli snippet (Ctrl+Shift+X)
 #   palette.sh --print                elenco a colori  (comando kh)
+# Nella palette ← e → scorrono le categorie (serve fzf 0.47 o più recente).
 DIR="$(cd "$(dirname "$0")" && pwd)"
 DB="$DIR/../comandi.txt"
 # Percorsi di riserva: Homebrew, ~/.local/bin e i comandi di kitty (kitten)
@@ -10,8 +11,9 @@ PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.local/kitty
 export PATH
 
 # Una riga per voce: testo colorato <TAB> azione
+# render CATEGORIA MODO GRUPPO: CATEGORIA filtra la colonna 1 (Snippet), GRUPPO quella mostrata
 render() {
-  awk -F' *¦ *' -v only="$1" -v mode="$2" '
+  awk -F' *¦ *' -v only="$1" -v mode="$2" -v group="$3" '
     function vis(s,  c) { c = s; gsub(/\033\[[0-9;]*m/, "", c); return length(c) }
     function pad(s, w) { while (vis(s) < w) s = s " "; return s }
     function cap(k) { return "\033[48;5;238;38;5;231;1m " k " \033[0m" }
@@ -35,18 +37,43 @@ render() {
     /^#/ || NF < 3 { next }
     {
       cat = $1; keys = $2; desc = $3; act = (NF >= 4 ? $4 : "")
+      # Negli snippet la 4ª colonna è il gruppo (Rete, Screen...), mostrato come categoria
+      grp = cat; if (cat == "Snippet" && act != "") grp = act
       if (only != "" && cat != only) next
+      if (group != "" && grp != group) next
+      c = (cat == "Snippet" ? "93" : (col[cat] ? col[cat] : "37"))
+      if (mode == "cats") { if (!(grp in seen)) { seen[grp]; print grp }; next }
       if (cat == "Snippet") { act = "send:" desc; k = " \033[1;93m" keys "\033[0m"; d = "\033[37m" desc "\033[0m" }
       else { k = caps(keys); d = desc }
       if (mode == "print") {
-        if (cat != last) { printf "\n \033[1;%sm━━ %s \033[0m\n", (col[cat] ? col[cat] : "37"), toupper(cat); last = cat }
+        if (grp != last) { printf "\n \033[1;%sm━━ %s \033[0m\n", c, toupper(grp); last = grp }
         printf "   %s %s\n", pad(k, 34), d
       } else {
-        dot = (act == "" ? "\033[90m·\033[0m" : "\033[32m▶\033[0m")
-        printf "%s %s %s %s\t%s\n", dot, pad("\033[" (col[cat] ? col[cat] : "37") "m" cat "\033[0m", 10), pad(k, 34), d, act
+        # ▶ esegue una azione di kitty, ✎ scrive il comando nel terminale, · solo promemoria
+        dot = (act == "" ? "\033[90m·\033[0m" : (cat == "Snippet" ? "\033[93m✎\033[0m" : "\033[32m▶\033[0m"))
+        printf "%s %s %s %s\t%s\n", dot, pad("\033[" c "m" grp "\033[0m", 10), pad(k, 34), d, act
       }
     }' "$DB"
 }
+
+# Intestazione: elenco delle categorie con quella attiva evidenziata, poi la legenda
+header() {
+  { echo "Tutte"; render "$1" cats; } | awk -v cur="${2:-Tutte}" '
+    { printf "%s", ($0 == cur ? "\033[7;1m " $0 " \033[0m" : " \033[90m" $0 "\033[0m") }
+    END { printf "\n\033[90m← → categoria · scrivi per cercare · Invio: ▶ esegue, ✎ scrive nel terminale · Esc chiude\033[0m\n" }'
+}
+
+# Azioni fzf per passare alla categoria precedente o successiva: step +1|-1 CATEGORIA PROMPT
+if [ "$1" = "--step" ]; then
+  cur="${4% > }"
+  next=$({ echo "Tutte"; render "$3" cats; } | awk -v cur="$cur" -v d="$2" '
+    { c[NR - 1] = $0; if ($0 == cur) i = NR - 1 } END { print c[(i + d + NR) % NR] }')
+  g="$next"; [ "$g" = Tutte ] && g=""
+  printf 'change-prompt(%s > )+reload(%q --list %q %q)+change-header:%s' \
+    "$next" "$0" "$3" "$g" "$(header "$3" "$next")"
+  exit 0
+fi
+[ "$1" = "--list" ] && { render "$2" "" "$3"; exit 0; }
 
 if [ "$1" = "--print" ]; then
   printf '\n \033[1mKITTY · SCORCIATOIE E COMANDI\033[0m   (Ctrl+Shift+P per cercarle ed eseguirle)\n'
@@ -61,10 +88,19 @@ if ! command -v fzf >/dev/null 2>&1; then
   printf 'Premi Invio per chiudere...'; read -r _; exit 1
 fi
 target="$1"; only="$2"
-prompt='Comando > '; [ "$only" = Snippet ] && prompt='Snippet > '
-sel=$(render "$only" | fzf --ansi --reverse --no-sort --exact -i --delimiter=$'\t' --with-nth=1 \
-        --prompt="$prompt" \
-        --header=$'Scrivi per cercare · Invio: esegui (▶) · Esc: chiudi\n' \
+# ← → tra le categorie solo con fzf 0.47+ (transform e $FZF_PROMPT); prima resta la ricerca semplice
+nav=()
+if fzf --version | awk '{ split($1, v, "."); exit !(v[1] > 0 || v[2] >= 47) }'; then
+  step="$(printf '%q --step' "$0")"
+  nav=(--header="$(header "$only")" --header-first
+       --bind="right:transform:$step +1 $(printf %q "$only") \"\$FZF_PROMPT\""
+       --bind="left:transform:$step -1 $(printf %q "$only") \"\$FZF_PROMPT\"")
+else
+  nav=(--header=$'Scrivi per cercare · Invio: ▶ esegue, ✎ scrive nel terminale · Esc: chiudi\n')
+fi
+# --cycle: da cima con ↑ si arriva in fondo, senza scorrere tutta la lista
+sel=$(render "$only" | fzf --ansi --reverse --no-sort --exact -i --cycle --delimiter=$'\t' --with-nth=1 \
+        --prompt='Tutte > ' "${nav[@]}" \
         --preview='printf "%s" {2}' --preview-window=down:2:wrap) || exit 0
 action="${sel#*$'\t'}"
 [ -z "$action" ] && exit 0          # voce solo informativa

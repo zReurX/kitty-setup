@@ -4,8 +4,8 @@ La mia configurazione di [kitty](https://sw.kovidgoyal.net/kitty/) con un instal
 
 È pensata per lavorare con split, tab e molti server SSH:
 
-- **Palette dei comandi** (`Ctrl+Shift+P`): cerchi una scorciatoia e con Invio la esegui. Con `kh` stampi l'elenco a colori.
-- **Snippet per i server** (`Ctrl+Shift+X`): comandi pronti (systemctl, journalctl, df, ss…) che vengono scritti nel terminale senza Invio.
+- **Palette dei comandi** (`Ctrl+Shift+P`): cerchi una scorciatoia e con Invio la esegui; con `←` `→` passi da una categoria all'altra. Con `kh` stampi l'elenco a colori.
+- **Snippet per i server** (`Ctrl+Shift+X`): comandi pronti divisi in gruppi (servizi, log, sistema, rete, nmap, screen, docker) che vengono scritti nel terminale senza Invio.
 - **Selettore SSH** (`Ctrl+Shift+S`): legge gli host da `~/.ssh/config`. Con `Tab` ne scegli più di uno e si aprono in griglia; poi con `Ctrl+Shift+B` scrivi in tutti insieme.
 - **Avviso produzione**: sugli host `rcu-device-*` la tab diventa rossa e lo sfondo rossiccio, sia con `ssh` sia con `s`. Il pattern si cambia con la variabile `KITTY_PROD_PATTERN`.
 - **Un nome per ogni split**: barra del titolo su ogni pannello, rinomina con `Ctrl+Shift+R` o `tn nome`.
