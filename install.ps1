@@ -124,7 +124,7 @@ function Invoke-KittySetup {
         Write-Step "Eseguo install.sh dalla tua copia della repo ($linuxPath)"
         $cmd = $wslTarget + @('--', 'bash', $linuxPath) + $shArgs
     } else {
-        if ($RawBase -match 'zReurX') {
+        if ($RawBase -match '<USER>') {
             Write-Failure 'URL della repo non configurato: imposta $env:KITTY_SETUP_RAW oppure clona la repo e lancia .\install.ps1'; return 2
         }
         Write-Step 'Scarico ed eseguo install.sh dentro WSL'
