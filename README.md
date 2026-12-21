@@ -9,6 +9,7 @@ La mia configurazione di [kitty](https://sw.kovidgoyal.net/kitty/) con un instal
 - **Selettore SSH** (`Ctrl+Shift+S`): legge gli host da `~/.ssh/config`. Con `Tab` ne scegli più di uno e si aprono in griglia; poi con `Ctrl+Shift+B` scrivi in tutti insieme.
 - **Avviso produzione**: sugli host `rcu-device-*` la tab diventa rossa e lo sfondo rossiccio, sia con `ssh` sia con `s`. Il pattern si cambia con la variabile `KITTY_PROD_PATTERN`.
 - **Un nome per ogni split**: barra del titolo su ogni pannello, rinomina con `Ctrl+Shift+R` o `tn nome`.
+- **Effetti grafici discreti** (kitty 0.49+): split inattivi più scuri, bagliore sullo split che prende il focus, dissolvenza al cambio tab, scia del cursore fluida, faretto sul mouse con `Ctrl+Shift+F3`. Si regolano in `config/shaders/aspetto.pipeline` e si spengono in `config/shader-settings.conf`.
 - Tema Tokyo Night, notifica quando un comando lungo finisce, ricerca fuzzy nello scrollback, evidenziazione di ERROR/WARN nei log.
 
 Richiede kitty **0.46 o più recente** (la barra del titolo per ogni split è arrivata con la 0.46). L'installer lo controlla.

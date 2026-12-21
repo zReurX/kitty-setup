@@ -1,0 +1,59 @@
+# Effetti grafici di kitty (custom shaders, kitty 0.49+). Attivata da shader-settings.conf.
+# Ogni gruppo usa uno shader incluso in kitty; le righe "var" ne cambiano i parametri.
+# Dopo una modifica: Ctrl+Shift+F5 ricarica la configurazione.
+
+# 1. Split non attivi leggermente più scuri, testo e sfondo insieme.
+#    INACTIVE_DIM = quanto colore resta (1.0 = nessun effetto, 0.0 = nero).
+startgroup
+    animation_step 0
+    var float HIGHLIGHT_INTENSITY = 0
+    var float BORDER_WIDTH = 0
+    var float INACTIVE_DIM = 0.80
+    var bool DIM_CENTRAL_AREA_ONLY = true
+    var bool INCLUDE_WINDOW_PADDING = true
+    shaders focus-highlight
+endgroup
+
+# 2. Breve bagliore sullo split che riceve il focus: si vede subito dove sei.
+startgroup
+    animation_start window-focus-in
+    animation_stop 450
+    animation_curve ease-out
+    animation_step 16
+    var float HIGHLIGHT_INTENSITY = 0.06
+    var float BORDER_WIDTH = 0.012
+    var float BORDER_GLOW = 0.30
+    var float INACTIVE_DIM = 1.0
+    var bool DIM_CENTRAL_AREA_ONLY = true
+    var bool INCLUDE_WINDOW_PADDING = true
+    shaders focus-highlight
+endgroup
+
+# 3. Dissolvenza rapida al cambio tab. ANIMATION_TYPE: 0 dissolvenza, 1 tendina, 2 veneziane, 3 iride.
+startgroup
+    animation_start tab-change
+    animation_stop 220
+    animation_curve ease-out
+    animation_step 16
+    var int ANIMATION_TYPE = 0
+    shaders tab-change
+endgroup
+
+# 4. Scia del cursore più fluida (motion blur) quando salta lontano.
+startgroup
+    animation_start cursor-trail-move
+    animation_stop cursor-trail-stop
+    var bool CONNECTED = false
+    shaders cursor-trail-motion-blur
+endgroup
+
+# 5. Trova il puntatore del mouse: Ctrl+Shift+F3 accende un faretto per 1,5 secondi.
+startgroup
+    animation_start user:find-pointer
+    animation_stop 1500
+    animation_curve ease-out
+    animation_step 16
+    var float SPOTLIGHT_RADIUS = 0.10
+    var float AMBIENT_LIGHT = 0.55
+    shaders spotlight
+endgroup

@@ -66,6 +66,7 @@ Varie ¦ Ctrl+Shift+Alt+O ¦ Apri la cartella nel file manager ¦ launch --type=
 Varie ¦ F11 ¦ Schermo intero ¦ toggle_fullscreen
 Varie ¦ Ctrl+Shift+F2 ¦ Modifica la configurazione ¦ edit_config_file
 Varie ¦ Ctrl+Shift+F5 ¦ Ricarica la configurazione ¦ load_config_file
+Varie ¦ Ctrl+Shift+F3 ¦ Faretto sul puntatore del mouse ¦ shader_event find-pointer
 
 Shell ¦ Ctrl+R ¦ Cerca nella cronologia (fzf) ¦
 Shell ¦ Ctrl+T ¦ Inserisci un file (fzf) ¦
