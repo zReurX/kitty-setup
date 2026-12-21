@@ -2,7 +2,7 @@
 # kitty-setup: installa la configurazione di kitty su macOS, Linux e WSL.
 #
 #   ./install.sh [opzioni]
-#   curl -fsSL https://raw.githubusercontent.com/<USER>/kitty-setup/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zReurX/kitty-setup/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --dry-run
 #
 # Opzioni:
@@ -17,7 +17,7 @@
 # o sistema non supportato.
 set -euo pipefail
 
-REPO_URL="${KITTY_SETUP_REPO:-https://github.com/<USER>/kitty-setup.git}"
+REPO_URL="${KITTY_SETUP_REPO:-https://github.com/zReurX/kitty-setup.git}"
 MIN_KITTY="0.46.0"   # serve per la barra del titolo su ogni split
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kitty-setup"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kitty"

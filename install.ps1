@@ -12,7 +12,7 @@
   .\install.ps1
   .\install.ps1 -DryRun
   .\install.ps1 -Distro Ubuntu -Yes
-  irm https://raw.githubusercontent.com/<USER>/kitty-setup/main/install.ps1 | iex
+  irm https://raw.githubusercontent.com/zReurX/kitty-setup/main/install.ps1 | iex
   # con irm | iex le opzioni si passano cosi':
   $env:KITTY_SETUP_ARGS = '--dry-run'; irm .../install.ps1 | iex
 #>
@@ -29,7 +29,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$RawBase = if ($env:KITTY_SETUP_RAW) { $env:KITTY_SETUP_RAW } else { 'https://raw.githubusercontent.com/<USER>/kitty-setup/main' }
+$RawBase = if ($env:KITTY_SETUP_RAW) { $env:KITTY_SETUP_RAW } else { 'https://raw.githubusercontent.com/zReurX/kitty-setup/main' }
 
 function Write-Step([string]$Text) { Write-Host "`n==> $Text" -ForegroundColor Cyan }
 function Write-Info([string]$Text) { Write-Host "    $Text" }
