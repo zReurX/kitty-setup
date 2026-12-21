@@ -30,8 +30,13 @@ Tab ¦ Ctrl+Shift+N ¦ Nuova finestra ¦ new_os_window_with_cwd
 
 SSH ¦ Ctrl+Shift+S ¦ Scegli i server (Tab = più di uno, in griglia) ¦ launch --type=overlay --allow-remote-control sh -c '"$HOME"/.config/kitty/scripts/ssh-picker.sh'
 SSH ¦ Ctrl+Shift+B ¦ Scrivi in tutti gli split della tab ¦ launch --allow-remote-control kitty +kitten broadcast --match-tab state:focused
-SSH ¦ ssh host ¦ ssh normale, rosso sui server rcu-device-* ¦
+SSH ¦ ssh host ¦ ssh normale: rosso su rcu-device-*, arancio sugli altri ¦
 SSH ¦ s host ¦ kitten ssh: porta config e scorciatoie sul server ¦
+SSH ¦ dev porta ¦ Dispositivo via VPN: dev 2250 · dev 2250 metricode (l'utente si ricorda) ¦
+SSH ¦ localhost:3000 ¦ Con dev/trova, solo i servizi attivi: WeighIt :3000, SelfOperator :3001, AutomationService :5005, PLC :5001, web :8080 ¦
+SSH ¦ tunnel ¦ Tunnel aperti da dev/trova: vederli e chiuderli ¦
+SSH ¦ trova ¦ Dispositivi con SSH nella rete in cui sei, con nome e sistema, poi ti colleghi ¦
+SSH ¦ trova 2250 ¦ Dalla VPN: cerca nella rete del dispositivo dietro la porta e ti collega agli altri passando da lui ¦
 SSH ¦ Split in SSH ¦ Il nuovo split si apre sullo stesso server (con s) ¦
 SSH ¦ kitten transfer ¦ Sul server: kitten transfer file ~/Scaricati/ ¦
 
