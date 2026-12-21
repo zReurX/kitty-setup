@@ -6,6 +6,9 @@
 # Compatibile con bash 3.2 (macOS). Pattern produzione: KITTY_PROD_PATTERN.
 PROD="${KITTY_PROD_PATTERN:-^rcu-device-}"
 ESC=$(printf '\033')
+# Percorsi di riserva: Homebrew, ~/.local/bin e i comandi di kitty (kitten)
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.local/kitty.app/bin:/Applications/kitty.app/Contents/MacOS:$HOME/Applications/kitty.app/Contents/MacOS"
+export PATH
 
 hosts=$(awk 'tolower($1)=="host"{for(i=2;i<=NF;i++) if($i !~ /[*?!]/) print $i}' \
           ~/.ssh/config ~/.ssh/config.d/* 2>/dev/null | sort -u)

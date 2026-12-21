@@ -5,6 +5,9 @@
 #   palette.sh --print                elenco a colori  (comando kh)
 DIR="$(cd "$(dirname "$0")" && pwd)"
 DB="$DIR/../comandi.txt"
+# Percorsi di riserva: Homebrew, ~/.local/bin e i comandi di kitty (kitten)
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.local/kitty.app/bin:/Applications/kitty.app/Contents/MacOS:$HOME/Applications/kitty.app/Contents/MacOS"
+export PATH
 
 # Una riga per voce: testo colorato <TAB> azione
 render() {
@@ -52,6 +55,11 @@ if [ "$1" = "--print" ]; then
   exit 0
 fi
 
+if ! command -v fzf >/dev/null 2>&1; then
+  echo "Per la palette serve fzf, che non trovo."
+  echo "Installalo con:  brew install fzf   (Linux: sudo apt install fzf)"
+  printf 'Premi Invio per chiudere...'; read -r _; exit 1
+fi
 target="$1"; only="$2"
 prompt='Comando > '; [ "$only" = Snippet ] && prompt='Snippet > '
 sel=$(render "$only" | fzf --ansi --reverse --no-sort --exact -i --delimiter=$'\t' --with-nth=1 \
