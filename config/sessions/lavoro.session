@@ -1,0 +1,25 @@
+# sessions/lavoro.session
+# Avvio: kitty --session ~/.config/kitty/sessions/lavoro.session
+# Sostituisci "server1" con un Host del tuo ~/.ssh/config
+
+# Tab 1: locale, editor a sinistra, due shell a destra
+new_tab locale
+layout splits
+cd ~
+launch --title editor
+launch --location=vsplit --title shell
+launch --location=hsplit --title monitor htop
+
+# Tab 2: server, shell sopra e log sotto
+new_tab server1
+layout splits
+launch --title server1 kitten ssh server1
+launch --location=hsplit --title log kitten ssh server1 -t "sudo journalctl -f"
+
+# Tab 3: appunti e varie
+new_tab scratch
+cd ~
+launch
+
+# Tab attiva all'avvio
+focus_tab 0

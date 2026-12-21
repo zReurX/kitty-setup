@@ -1,0 +1,36 @@
+# Esempio per ~/.ssh/config. Copia le parti che ti servono: install.sh non tocca il tuo file.
+
+# Valori validi per tutti gli host (tienilo in fondo al file: in ssh vince la prima regola trovata)
+Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    AddKeysToAgent yes
+    # Riusa la connessione: un secondo ssh, scp o git verso lo stesso host parte subito
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m
+
+# Host singoli: poi basta "s web-dev" oppure Ctrl+Shift+S
+Host web-dev
+    HostName 192.168.1.20
+    User deploy
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519
+
+# Produzione: il nome inizia con "rcu-device-", quindi in kitty la tab diventa rossa
+Host rcu-device-web
+    HostName 10.0.0.5
+    User deploy
+
+# Server raggiungibile solo passando da un bastion
+Host rcu-device-db
+    HostName 10.0.1.10
+    User admin
+    ProxyJump rcu-device-web
+
+# Tunnel: localhost:5433 porta al Postgres remoto
+Host db-tunnel
+    HostName 10.0.1.10
+    User admin
+    ProxyJump rcu-device-web
+    LocalForward 5433 localhost:5432

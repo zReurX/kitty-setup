@@ -1,0 +1,9 @@
+# Override personali e file generati dall'installer
+config/local.conf
+config/os/current.conf
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*~

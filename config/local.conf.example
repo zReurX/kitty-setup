@@ -1,0 +1,7 @@
+# Copia questo file in local.conf (stessa cartella) per le tue modifiche personali.
+# local.conf non è versionato e viene caricato per ultimo, quindi vince su tutto.
+
+# font_size 14.0
+# background_opacity 1.0
+# startup_session sessions/lavoro.session
+# include themes/un-altro-tema.conf

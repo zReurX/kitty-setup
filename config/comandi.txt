@@ -1,0 +1,112 @@
+# Elenco di scorciatoie e snippet usato da palette.sh (Ctrl+Shift+P / Ctrl+Shift+X / kh)
+# Formato:  Categoria ¦ Tasti ¦ Descrizione ¦ Azione kitty (opzionale)
+# Snippet:  Snippet ¦ Nome breve ¦ comando   (viene scritto nel terminale senza Invio)
+# Aggiungi pure righe tue, anche snippet. Negli snippet evita la barra rovesciata.
+
+Split ¦ Ctrl+Shift+\ ¦ Split affiancato ¦ launch --location=vsplit --cwd=current
+Split ¦ Ctrl+Shift+- ¦ Split sotto ¦ launch --location=hsplit --cwd=current
+Split ¦ Ctrl+Shift+Enter ¦ Split automatico sul lato più lungo ¦ launch --location=split --cwd=current
+Split ¦ Alt+Frecce ¦ Spostarsi tra gli split ¦
+Split ¦ Ctrl+Shift+Space ¦ Salta a uno split con il suo numero ¦ focus_visible_window
+Split ¦ Ctrl+Shift+Alt+Space ¦ Scambia lo split con un altro ¦ swap_with_window
+Split ¦ Ctrl+Alt+Frecce ¦ Ridimensiona lo split ¦ start_resizing_window
+Split ¦ Ctrl+Alt+0 ¦ Rendi uguali tutti gli split ¦ reset_window_sizes
+Split ¦ Ctrl+Alt+Shift+Frecce ¦ Sposta lo split ¦
+Split ¦ Ctrl+Shift+Alt+R ¦ Ruota la divisione ¦ layout_action rotate
+Split ¦ Ctrl+Shift+Z ¦ Zoom sullo split e ritorno ¦ toggle_layout stack
+Split ¦ Ctrl+Shift+L ¦ Layout successivo (splits, stack, tall, grid) ¦ next_layout
+Split ¦ Ctrl+Shift+Alt+D ¦ Sposta lo split in un'altra tab ¦ detach_window ask
+Split ¦ Ctrl+Shift+W ¦ Chiudi lo split ¦ close_window
+Split ¦ Ctrl+Shift+R ¦ Rinomina lo split (vuoto = nome automatico) ¦ set_window_title
+
+Tab ¦ Ctrl+Shift+T ¦ Nuova tab nella cartella corrente ¦ new_tab_with_cwd
+Tab ¦ Alt+1..9 ¦ Vai alla tab numero N ¦
+Tab ¦ Alt+0 ¦ Torna alla tab usata prima ¦ goto_tab -1
+Tab ¦ Ctrl+Shift+Alt+T ¦ Rinomina la tab ¦ set_tab_title
+Tab ¦ Ctrl+Shift+. ¦ Sposta la tab a destra ¦ move_tab_forward
+Tab ¦ Ctrl+Shift+, ¦ Sposta la tab a sinistra ¦ move_tab_backward
+Tab ¦ Ctrl+Shift+Q ¦ Chiudi la tab ¦ close_tab
+Tab ¦ Ctrl+Shift+N ¦ Nuova finestra ¦ new_os_window_with_cwd
+
+SSH ¦ Ctrl+Shift+S ¦ Scegli i server (Tab = più di uno, in griglia) ¦ launch --type=overlay --allow-remote-control sh -c '"$HOME"/.config/kitty/scripts/ssh-picker.sh'
+SSH ¦ Ctrl+Shift+B ¦ Scrivi in tutti gli split della tab ¦ launch --allow-remote-control kitty +kitten broadcast --match-tab state:focused
+SSH ¦ ssh host ¦ ssh normale, rosso sui server rcu-device-* ¦
+SSH ¦ s host ¦ kitten ssh: porta config e scorciatoie sul server ¦
+SSH ¦ Split in SSH ¦ Il nuovo split si apre sullo stesso server (con s) ¦
+SSH ¦ kitten transfer ¦ Sul server: kitten transfer file ~/Scaricati/ ¦
+
+Output ¦ Ctrl+Shift+F ¦ Cerca nello scrollback ¦ launch --type=overlay --stdin-source=@screen_scrollback sh -c 'fzf --no-sort --exact -i --tac --reverse'
+Output ¦ Ctrl+Shift+H ¦ Scrollback completo in less ¦ show_scrollback
+Output ¦ Ctrl+Shift+G ¦ Output dell'ultimo comando ¦ show_last_command_output
+Output ¦ Ctrl+Shift+Alt+C ¦ Copia l'output dell'ultimo comando ¦ launch --type=background --stdin-source=@last_cmd_output sh -c '"$HOME"/.config/kitty/scripts/clip.sh'
+Output ¦ Ctrl+Shift+Alt+S ¦ Salva lo scrollback in ~/kitty-log ¦ launch --type=background --stdin-source=@screen_scrollback sh -c 'mkdir -p ~/kitty-log && cat > ~/kitty-log/$(date +%F_%H%M%S).log'
+Output ¦ Alt+PgUp ¦ Prompt precedente ¦ scroll_to_prompt -1
+Output ¦ Alt+PgDn ¦ Prompt successivo ¦ scroll_to_prompt 1
+Output ¦ Ctrl+Shift+M ¦ Evidenzia ERROR, WARN e OK ¦ toggle_marker iregex 1 \b(ERROR|FATAL|FAIL(ED)?|CRITICAL)\b 2 \bWARN(ING)?\b 3 \b(OK|SUCCESS|DONE)\b
+Output ¦ Ctrl+Shift+K ¦ Pulisci schermo e scrollback ¦ clear_terminal scrollback active
+
+Selezione ¦ Ctrl+Shift+C ¦ Copia ¦ copy_to_clipboard
+Selezione ¦ Ctrl+Shift+V ¦ Incolla ¦ paste_from_clipboard
+Selezione ¦ Ctrl+Shift+E ¦ Apri un link visibile ¦ open_url_with_hints
+Selezione ¦ Ctrl+Shift+Y ¦ Copia una parola visibile ¦ kitten hints --type=word --program @
+Selezione ¦ Ctrl+Shift+I ¦ Copia un IP visibile ¦ kitten hints --type=ip --program @
+Selezione ¦ Ctrl+Shift+Alt+F ¦ Inserisci un percorso visibile ¦ kitten hints --type=path --program -
+Selezione ¦ Ctrl+Shift+Alt+N ¦ Apri file:riga nell'editor ¦ kitten hints --type=linenum
+Selezione ¦ Ctrl+Shift+Alt+H ¦ Inserisci un hash git visibile ¦ kitten hints --type=hash --program -
+
+Varie ¦ Ctrl+Shift+P ¦ Questa palette dei comandi (anche Ctrl+Shift+F1) ¦
+Varie ¦ Ctrl+Shift+X ¦ Snippet di comandi per i server ¦
+Varie ¦ Ctrl+= ¦ Font più grande ¦ change_font_size all +1.0
+Varie ¦ Ctrl+- ¦ Font più piccolo ¦ change_font_size all -1.0
+Varie ¦ Ctrl+0 ¦ Font normale ¦ change_font_size all 0
+Varie ¦ Ctrl+Shift+Alt+= ¦ Meno trasparente ¦ set_background_opacity +0.05
+Varie ¦ Ctrl+Shift+Alt+- ¦ Più trasparente ¦ set_background_opacity -0.05
+Varie ¦ Ctrl+Shift+U ¦ Inserisci emoji o carattere unicode ¦ kitten unicode_input
+Varie ¦ Ctrl+Shift+Alt+O ¦ Apri la cartella nel file manager ¦ launch --type=background --cwd=current sh -c '"$HOME"/.config/kitty/scripts/open-here.sh'
+Varie ¦ F11 ¦ Schermo intero ¦ toggle_fullscreen
+Varie ¦ Ctrl+Shift+F2 ¦ Modifica la configurazione ¦ edit_config_file
+Varie ¦ Ctrl+Shift+F5 ¦ Ricarica la configurazione ¦ load_config_file
+
+Shell ¦ Ctrl+R ¦ Cerca nella cronologia (fzf) ¦
+Shell ¦ Ctrl+T ¦ Inserisci un file (fzf) ¦
+Shell ¦ Alt+C ¦ Entra in una cartella (fzf) ¦
+Shell ¦ z nome ¦ Salta a una cartella già visitata ¦
+Shell ¦ zi ¦ Scegli la cartella con fzf ¦
+Shell ¦ tt nome ¦ Rinomina la tab ¦
+Shell ¦ tn nome ¦ Rinomina lo split corrente (tn da solo = automatico) ¦
+Shell ¦ vs cmd ¦ Apri cmd in uno split affiancato ¦
+Shell ¦ hs cmd ¦ Apri cmd in uno split sotto ¦
+Shell ¦ cmd | clip ¦ Copia negli appunti (anche dal server) ¦
+Shell ¦ kpaste ¦ Incolla dagli appunti ¦
+Shell ¦ kdiff a b ¦ Confronta due file affiancati ¦
+Shell ¦ icat img ¦ Mostra un'immagine nel terminale ¦
+Shell ¦ mkcd dir ¦ Crea la cartella ed entra ¦
+Shell ¦ extract file ¦ Estrai qualsiasi archivio ¦
+Shell ¦ ports ¦ Porte in ascolto ¦
+Shell ¦ serve ¦ Condividi la cartella su http://ip:8000 ¦
+Shell ¦ kh ¦ Stampa questo elenco ¦
+
+Snippet ¦ Stato servizio ¦ sudo systemctl status
+Snippet ¦ Riavvia servizio ¦ sudo systemctl restart
+Snippet ¦ Servizi falliti ¦ systemctl --failed
+Snippet ¦ Log servizio live ¦ sudo journalctl -fu
+Snippet ¦ Errori dall'avvio ¦ sudo journalctl -p err -b --no-pager | tail -50
+Snippet ¦ Syslog live ¦ sudo tail -f /var/log/syslog
+Snippet ¦ Spazio disco ¦ df -h -x tmpfs -x devtmpfs -x squashfs
+Snippet ¦ Inode liberi ¦ df -i
+Snippet ¦ Cartelle più grandi ¦ sudo du -xh --max-depth=1 . | sort -h | tail -15
+Snippet ¦ Memoria ¦ free -h
+Snippet ¦ Processi per CPU ¦ ps aux --sort=-%cpu | head -15
+Snippet ¦ Processi per RAM ¦ ps aux --sort=-%mem | head -15
+Snippet ¦ Porte in ascolto ¦ sudo ss -tulpn
+Snippet ¦ Connessioni attive ¦ ss -tnp
+Snippet ¦ Indirizzi IP ¦ ip -br a
+Snippet ¦ Rotte ¦ ip r
+Snippet ¦ Ping ¦ ping -c 5
+Snippet ¦ Uptime e carico ¦ uptime
+Snippet ¦ Ultimi riavvii ¦ last -x reboot | head
+Snippet ¦ Versione OS ¦ cat /etc/os-release
+Snippet ¦ Temperatura CPU ¦ cat /sys/class/thermal/thermal_zone*/temp
+Snippet ¦ File modificati (60 min) ¦ find . -type f -mmin -60 -ls 2>/dev/null
+Snippet ¦ Container ¦ docker ps -a
+Snippet ¦ Log container ¦ docker logs -f --tail 100
