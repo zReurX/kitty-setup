@@ -77,6 +77,7 @@ ssh() {
 # Tunnel verso le applicazioni dei dispositivi, aperti da dev e trova: mentre sei collegato le
 # raggiungi dal Mac su http://localhost:PORTA. Formato: porta_dispositivo:porta_mac:nome
 # (variabile KITTY_DEV_APPS). Si aprono solo per i servizi in ascolto sul dispositivo.
+# Con "lan" tra gli argomenti (dev 2250 lan; variabile lan di dev e trova) = tunnel raggiungibili anche dalla rete locale (tutte le interfacce, VPN compresa)
 KITTY_DEV_APPS=${KITTY_DEV_APPS:-"80:8080:web 3000:3000:WeightIT 3001:3001:SelfOperator 5005:5005:AutomationService 5001:5001:PLC-middleware 3400:3400:Device-Manager 1984:1984:go2rtc"}
 _DEV_CM="$HOME/.ssh/rcu-cm"   # connessioni principali (una per dispositivo) e loro descrizione
 
@@ -94,7 +95,8 @@ _dev_cm() {
 
 # Tunnel solo per le applicazioni in ascolto sul dispositivo (ss, o netstat sui sistemi vecchi)
 _dev_tunnels() {
-  local sock=$1 open spec r l n p
+  local sock=$1 open spec r l n p bind=localhost
+  [ -n "${lan:-}" ] && bind="*"
   open=" $(command ssh -S "$sock" x '(ss -ltnH || netstat -ltn) 2>/dev/null' </dev/null |
            awk '{ n = split($4, a, ":"); if (a[n] ~ /^[0-9]+$/) print a[n] }' | sort -un | tr '\n' ' ')"
   for spec in $(echo "$KITTY_DEV_APPS"); do
@@ -104,7 +106,7 @@ _dev_tunnels() {
     for p in "$l" $((l + 10000)) $((l + 20000)); do
       [ "$p" -gt 65535 ] && continue
       nc -z 127.0.0.1 "$p" >/dev/null 2>&1 && continue
-      if command ssh -S "$sock" -O forward -L "${p}:localhost:${r}" x >/dev/null 2>&1; then
+      if command ssh -S "$sock" -O forward -L "${bind}:${p}:localhost:${r}" x >/dev/null 2>&1; then
         if [ "$p" = "$l" ]; then printf '   %-20s http://localhost:%s\n' "$n" "$p"
         else printf '   %-20s http://localhost:%s  (la %s sul Mac è occupata)\n' "$n" "$p" "$l"; fi
         printf '%s %s\n' "$p" "$n" >> "$sock.info"
@@ -112,7 +114,10 @@ _dev_tunnels() {
       break
     done
   done
-  [ "$(wc -l < "$sock.info")" -gt 1 ] || echo "   nessuna applicazione in ascolto: nessun tunnel"
+  [ "$(wc -l < "$sock.info")" -gt 1 ] || { echo "   nessuna applicazione in ascolto: nessun tunnel"; return 0; }
+  [ "$bind" = "*" ] && echo "   aperti alla rete locale, stesse porte su: $( (hostname -I 2>/dev/null || ifconfig | awk '/inet / { print $2 }') |
+    tr ' ' '\n' | awk '/^[0-9.]+$/ && !/^127\./' | tr '\n' ' ')"
+  return 0
 }
 
 # Uso: _dev_open COLORE TITOLO ETICHETTA argomenti-ssh... (host compreso)
@@ -122,7 +127,10 @@ _dev_open() {
   local col=$1 title=$2 sock="$_DEV_CM/$3"; shift 3
   if command ssh -S "$sock" -O check x >/dev/null 2>&1 && [ "$(wc -l < "$sock.info")" -gt 1 ]; then
     echo "   connessione già aperta: stessi tunnel (vedi: tunnel)"
+    [ -n "${lan:-}" ] && ! head -1 "$sock.info" | grep -q 'LAN$' &&
+      echo "   ATTENZIONE: tunnel solo su localhost. Per la rete locale chiudila con: tunnel, poi ricollegati"
   else
+    [ -n "${lan:-}" ] && title="$title · LAN"
     _dev_cm "$sock" "$title" 2 "$@" || return 255
     printf '%s\n' "$title" > "$sock.info"   # anche se era aperta come ponte, senza tunnel
     _dev_tunnels "$sock"
@@ -154,7 +162,8 @@ tunnel() {
 }
 
 # dev = dispositivo dietro il gateway VPN: la porta X del gateway porta alla 22 del dispositivo.
-# Uso: dev porta [utente]   es. dev 2212 · dev 2240 metricode
+# Uso: dev porta [utente] [lan]   es. dev 2212 · dev 2240 metricode
+#      dev IP [utente] [lan]      dispositivo nella rete in cui sei, senza passare dal gateway
 # L'utente si ricorda per ogni dispositivo: dalla seconda volta basta la porta (predefinito pi).
 # Il dispositivo si riconosce dalla sua chiave SSH, non dalla porta né da un nome: la porta
 # può passare a un altro cliente e i nomi (rcu-device-self...) si ripetono tra i clienti.
@@ -167,7 +176,7 @@ _dev_id() {
   # troppe connessioni senza login, e dal gateway arrivano tutti i colleghi.
   # Le righe "# host SSH-2.0-..." sono la versione, non la chiave: OpenSSH 10 le stampa anche su stdout
   key=$(ssh-keyscan -T 5 -t ed25519 -p "$port" "$gw" 2>/dev/null | awk '$1 !~ /^#/ { print $3; exit }')
-  if [ -z "$key" ]; then echo "Nessuna risposta da $gw:$port: VPN attiva? Porta giusta?"; return 255; fi
+  if [ -z "$key" ]; then echo "Nessuna risposta da $gw:$port: VPN o rete attiva? Indirizzo e porta giusti?"; return 255; fi
   id="rcu-$(printf '%s' "$key" | cksum | cut -d' ' -f1)"   # stesso dispositivo = stesso id
   _dev_user "$id"
   ba=(-p "$port" -l "$user" -o HostName="$gw" -o HostKeyAlias="$id" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_rcu"
@@ -185,9 +194,18 @@ _dev_user() {
 }
 
 dev() {
-  local id user; local -a ba
+  local id user a lan=""; local -a ba args
+  for a in "$@"; do if [ "$a" = lan ]; then lan=1; else args+=("$a"); fi; done
+  set -- "${args[@]}"
+  if [[ "${1:-}" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+    local KITTY_DEV_GATEWAY=$1   # stesso giro del gateway, ma dritto sulla 22 del dispositivo
+    _dev_id 22 "${2:-}" || return
+    echo "→ $1, utente $user"
+    _dev_open arancio "$1 · $user" "$id" "${ba[@]}"
+    return
+  fi
   if [[ ! "${1:-}" =~ ^[0-9]+$ ]]; then
-    echo "Uso: dev porta [utente]   (utente: pi o metricode; si ricorda per ogni dispositivo)"
+    echo "Uso: dev porta|IP [utente] [lan]   (utente: pi o metricode; si ricorda per ogni dispositivo)"
     return 2
   fi
   _dev_id "$1" "${2:-}" || return
@@ -202,9 +220,13 @@ dev() {
 #                          dal dispositivo dietro la porta PORTA del gateway VPN (il "ponte"): cerca
 #                          nella sua rete e ti collega al dispositivo scelto passando da lui (rosso).
 #                          Sul ponte non si copia niente: lo script gli arriva via SSH e gira in memoria.
+# Con "lan" in fondo i tunnel sono aperti anche alla rete locale.
 # Per ogni dispositivo mostra nome e versione SSH/sistema senza collegarti.
 trova() {
-  local net=${1:-} ip rows sel user def id tid bsock a bu=""; local -a ba
+  local net ip rows sel user def id tid bsock a bu="" lan=""; local -a ba args
+  for a in "$@"; do if [ "$a" = lan ]; then lan=1; else args+=("$a"); fi; done
+  set -- "${args[@]}"
+  net=${1:-}
   local scan="$HOME/.config/kitty/scripts/trova-ssh.py"
   command -v fzf >/dev/null || { echo "Serve fzf (brew install fzf / sudo apt install fzf)"; return 1; }
   if [[ "$net" =~ ^[0-9]+$ ]]; then

@@ -119,6 +119,12 @@ dev 2250              # utente pi (Raspberry)
 dev 2250 metricode    # utente metricode (VM): da qui in poi basta "dev PORTA" per quel dispositivo
 ```
 
+Se sei nella stessa rete del dispositivo e ne conosci l'IP, `dev` ci va dritto, senza gateway e senza la scansione di `trova` (tab arancio, stessi tunnel):
+
+```bash
+dev 192.168.1.50             # o: dev 192.168.1.50 metricode
+```
+
 - **Niente nomi da inventare.** Il dispositivo si riconosce dalla sua chiave SSH, non dalla porta e non dal nome: i nomi (`rcu-device-self`…) si ripetono tra i clienti e un nome dato a mano può essere sbagliato. Il nome vero lo vedi nel prompt una volta collegato.
 - **L'utente si ricorda** per ogni dispositivo: lo scrivi la prima volta (o quando cambia), poi basta la porta. Se non l'hai mai scritto, vale `pi`.
 - **Porta riusata da un altro cliente:** chiave diversa, quindi dispositivo diverso. Nessun avviso di chiave cambiata, e l'utente salvato per il primo dispositivo non si applica al secondo.
@@ -156,6 +162,23 @@ Mentre sei collegato con `dev` o `trova`, le applicazioni **in esecuzione** sul 
 Come funziona: la connessione principale la apre `dev`/`trova` con ssh (`ControlMaster`, la password si chiede qui, una volta); controlla le porte e aggiunge i tunnel su quella stessa connessione; poi la sessione `kitten ssh` viaggia sopra di essa (`share_connections=no`, così kitty non tiene aperte connessioni sue). Le connessioni stanno in `~/.ssh/rcu-cm/`.
 
 Le applicazioni si cambiano con la variabile `KITTY_DEV_APPS` (formato `porta_dispositivo:porta_mac:nome`).
+
+#### Aprire i tunnel alla rete locale
+
+Di norma i tunnel rispondono solo su `localhost`. Aggiungendo `lan` rispondono su tutte le interfacce del tuo computer (wifi, ethernet), quindi anche gli altri dispositivi della rete raggiungono le applicazioni:
+
+```bash
+dev 2250 lan              # solo per questo collegamento
+dev 2250 metricode lan
+trova lan                 # anche con trova: trova 2250 lan
+```
+
+Da un altro dispositivo: `http://IP_DEL_TUO_COMPUTER:3000` (gli IP vengono stampati al collegamento). In `tunnel` queste connessioni finiscono con `LAN`.
+
+- **Chiunque sia in rete ci arriva**, VPN compresa, senza password SSH: usalo solo su reti fidate e chiudi quando hai finito.
+- **Connessione già aperta su localhost:** chiudila prima con `tunnel`, poi ricollegati.
+- **Una sola direzione:** la rete locale raggiunge il dispositivo del cliente, non il contrario.
+- **Non risponde?** Controlla il firewall del computer.
 
 ### `tunnel`: vedere e chiudere i tunnel aperti
 
