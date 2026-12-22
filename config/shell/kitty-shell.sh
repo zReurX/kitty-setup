@@ -165,7 +165,8 @@ _dev_id() {
   user=$2
   # Una sola connessione e un solo tipo di chiave: OpenSSH 9.8+ blocca per un po' chi apre
   # troppe connessioni senza login, e dal gateway arrivano tutti i colleghi.
-  key=$(ssh-keyscan -T 5 -t ed25519 -p "$port" "$gw" 2>/dev/null | awk '{ print $3; exit }')
+  # Le righe "# host SSH-2.0-..." sono la versione, non la chiave: OpenSSH 10 le stampa anche su stdout
+  key=$(ssh-keyscan -T 5 -t ed25519 -p "$port" "$gw" 2>/dev/null | awk '$1 !~ /^#/ { print $3; exit }')
   if [ -z "$key" ]; then echo "Nessuna risposta da $gw:$port: VPN attiva? Porta giusta?"; return 255; fi
   id="rcu-$(printf '%s' "$key" | cksum | cut -d' ' -f1)"   # stesso dispositivo = stesso id
   _dev_user "$id"
@@ -244,7 +245,7 @@ trova() {
           n=$(dig +short +time=1 +tries=1 -x "$ip" @224.0.0.251 -p 5353 2>/dev/null | grep -v "^;" | head -1)
           [ -z "$n" ] && n=$(dig +short +time=1 +tries=1 -x "$ip" 2>/dev/null | grep -v "^;" | head -1)
           [ -z "$n" ] && { set -- $(getent hosts "$ip" 2>/dev/null); n=${2:-}; }
-          b=$(ssh-keyscan -T 2 -t ed25519 "$ip" 2>&1 >/dev/null | sed -n "s/^# [^ ]* SSH-2.0-//p" | head -1)
+          b=$(ssh-keyscan -T 2 -t ed25519 "$ip" 2>&1 | sed -n "s/^# [^ ]* SSH-2.0-//p" | head -1)
           n=${n%.}; printf "%-15s  %-30s %s\n" "$ip" "${n:--}" "$b"' _)
   fi
   [ -z "$rows" ] && { echo "Nessun dispositivo con SSH in $net"; return 0; }
