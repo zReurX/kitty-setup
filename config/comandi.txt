@@ -33,7 +33,7 @@ SSH ¦ Ctrl+Shift+B ¦ Scrivi in tutti gli split della tab ¦ launch --allow-rem
 SSH ¦ ssh host ¦ ssh normale: rosso su rcu-device-*, arancio sugli altri ¦
 SSH ¦ s host ¦ kitten ssh: porta config e scorciatoie sul server ¦
 SSH ¦ dev porta ¦ Dispositivo via VPN: dev 2250 · dev 2250 metricode (l'utente si ricorda) ¦
-SSH ¦ localhost:3000 ¦ Con dev/trova, solo i servizi attivi: WeighIt :3000, SelfOperator :3001, AutomationService :5005, PLC :5001, web :8080 ¦
+SSH ¦ localhost:3000 ¦ Con dev/trova, solo i servizi attivi: WeightIT :3000, SelfOperator :3001, AutomationService :5005, PLC :5001, Device-Manager :3400, go2rtc :1984, web :8080 ¦
 SSH ¦ tunnel ¦ Tunnel aperti da dev/trova: vederli e chiuderli ¦
 SSH ¦ trova ¦ Dispositivi con SSH nella rete in cui sei, con nome e sistema, poi ti colleghi ¦
 SSH ¦ trova 2250 ¦ Dalla VPN: cerca nella rete del dispositivo dietro la porta e ti collega agli altri passando da lui ¦

@@ -141,10 +141,12 @@ Mentre sei collegato con `dev` o `trova`, le applicazioni **in esecuzione** sul 
 | Applicazione | Sul dispositivo | Sul Mac |
 |--------------|-----------------|---------|
 | web | 80 | http://localhost:8080 |
-| WeighIt | 3000 | http://localhost:3000 |
+| WeightIT | 3000 | http://localhost:3000 |
 | SelfOperator | 3001 | http://localhost:3001 |
 | AutomationService | 5005 | http://localhost:5005 |
 | PLC-middleware | 5001 | http://localhost:5001 |
+| Device-Manager | 3400 | http://localhost:3400 |
+| go2rtc | 1984 | http://localhost:1984 |
 
 - **Solo i servizi attivi.** Appena collegato, `dev`/`trova` guardano quali di queste porte sono in ascolto sul dispositivo (`ss`, o `netstat` sui sistemi vecchi) e aprono il tunnel solo per quelle, stampando gli indirizzi. Un servizio avviato dopo il collegamento non ha tunnel: ricollegati.
 - **Si chiudono con la sessione.** Due secondi dopo che chiudi l'ultima sessione su quel dispositivo (split compresi) la connessione e i suoi tunnel si chiudono: ricollegandoti ritrovi le stesse porte.
@@ -161,7 +163,7 @@ Le applicazioni si cambiano con la variabile `KITTY_DEV_APPS` (formato `porta_di
 tunnel
 ```
 
-Elenca le connessioni aperte da `dev`/`trova` con i loro tunnel, per esempio `VPN 2250 · pi · WeighIt :3000 · PLC-middleware :5001`. Invio chiude quella scelta con i suoi tunnel (Tab per sceglierne più di una). Serve soprattutto quando una pagina aperta nel browser tiene viva la connessione dopo che hai chiuso la sessione.
+Elenca le connessioni aperte da `dev`/`trova` con i loro tunnel, per esempio `VPN 2250 · pi · WeightIT :3000 · PLC-middleware :5001`. Invio chiude quella scelta con i suoi tunnel (Tab per sceglierne più di una). Serve soprattutto quando una pagina aperta nel browser tiene viva la connessione dopo che hai chiuso la sessione.
 
 ### `trova`: dispositivi con SSH nella rete in cui sei
 

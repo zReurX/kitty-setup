@@ -77,7 +77,7 @@ ssh() {
 # Tunnel verso le applicazioni dei dispositivi, aperti da dev e trova: mentre sei collegato le
 # raggiungi dal Mac su http://localhost:PORTA. Formato: porta_dispositivo:porta_mac:nome
 # (variabile KITTY_DEV_APPS). Si aprono solo per i servizi in ascolto sul dispositivo.
-KITTY_DEV_APPS=${KITTY_DEV_APPS:-"80:8080:web 3000:3000:WeighIt 3001:3001:SelfOperator 5005:5005:AutomationService 5001:5001:PLC-middleware"}
+KITTY_DEV_APPS=${KITTY_DEV_APPS:-"80:8080:web 3000:3000:WeightIT 3001:3001:SelfOperator 5005:5005:AutomationService 5001:5001:PLC-middleware 3400:3400:Device-Manager 1984:1984:go2rtc"}
 _DEV_CM="$HOME/.ssh/rcu-cm"   # connessioni principali (una per dispositivo) e loro descrizione
 
 # Connessione principale (ControlMaster) verso un dispositivo: è nostra, non di kitten ssh, così
